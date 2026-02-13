@@ -1,12 +1,11 @@
 <?php
 
-session_start();
 
+require "db.inc.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
 }
-require "db.inc.php";
 
 if(!isset($_GET['emp_id'])){
     header("Location: Read.php");
@@ -21,5 +20,13 @@ $stmt->execute();
 
 mysqli_stmt_close($stmt) ;
 
-header("Location: Read.php");
-exit();
+if ($stmt->execute()) {
+
+    $_SESSION['toastr'] = [
+        'type' => 'success',
+        'message' => 'Employee deleted successfully'
+    ];
+    header("Location: Read.php");
+    exit();
+
+}

@@ -1,11 +1,11 @@
 <?php
 
-session_start();
+require "db.inc.php";
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
 }
-require "db.inc.php";
 
 if($_SERVER['REQUEST_METHOD']==="POST"){
     $Name=$_POST['Name'];
@@ -23,7 +23,12 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         }
         $stmt->bind_param('sssi',$Name,$Email,$Dept,$Sal);
         if($stmt->execute()){
+            $_SESSION['toastr'] = [
+                'type' => 'success',
+                'message' => 'Employee added successfully'
+            ];
             header("Location: Read.php");
+            exit();
         }else{
             $error="Failed to add emplyee";
         }
@@ -40,6 +45,19 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
     <title>Employee</title>
 
     <link rel="stylesheet" href="../public/stylesheet/style.css">
+
+
+    <!-- toastr -->
+    <!-- jQuery (required) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- Toastr CSS -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
+
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
 </head>
 <body>
     
@@ -56,7 +74,7 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
             </div> 
             <div class="form-group">
                 <label for="Email">Email</label>
-                <input type="text" name="Email" required>
+                <input type="email" name="Email" required>
             </div>
             <div class="form-group">
                 <label for="Dept">Dept</label>
@@ -74,6 +92,27 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         
         
     </div>
+
+
+    <script>
+    toastr.options = {
+        closeButton: true,
+        progressBar: true,
+        positionClass: "toast-top-right",
+        timeOut: "3000"
+    };
+    </script>
+
+    <?php if (isset($_SESSION['toastr'])): ?>
+    <script>
+    toastr.<?= $_SESSION['toastr']['type']; ?>(
+        "<?= $_SESSION['toastr']['message']; ?>"
+    );
+    </script>
+    <?php unset($_SESSION['toastr']); ?>
+    <?php endif; ?>
+
+
 </body>
 </html>
 

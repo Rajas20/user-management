@@ -1,11 +1,12 @@
 <?php
 
-session_start();
+require 'db.inc.php';
+
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../index.php");
     exit();
 }
-require 'db.inc.php';
 
 if(!isset($_GET['emp_id'])){
     header("Location: Read.php");
@@ -41,9 +42,13 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
         
 
         if ($updateStmt->execute()) {
-            $_SESSION['success_message']="Employee updated successfully";
+            $_SESSION['toastr'] = [
+                'type' => 'success',
+                'message' => 'Employee updated successfully'
+            ];
             header("Location: Read.php");
             exit();
+
         } else {
             $error = "Failed to update employee";
         }
@@ -59,6 +64,19 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
     <title>Update Employee</title>
 
     <link rel="stylesheet" href="../public/stylesheet/style.css"></head>
+
+
+    <!-- toastr -->
+    <!-- jQuery (required) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- Toastr CSS -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
+
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
 <body>
     <div class="dashboard-container">
         <div class="dashboard-header">
@@ -78,7 +96,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
             </div>
             <div class="form-group">
                 <label for="Email">Email</label>
-                <input type="text" name="Email" value="<?=htmlspecialchars($employee['Email']); ?>" >
+                <input type="email" name="Email" value="<?=htmlspecialchars($employee['Email']); ?>" >
             </div>
             <div class="form-group">
                 <label for="Dept">Dept</label>
@@ -94,6 +112,26 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
             
         </form>
     </div>
+
+    <script>
+    toastr.options = {
+        closeButton: true,
+        progressBar: true,
+        positionClass: "toast-top-right",
+        timeOut: "3000"
+    };
+    </script>
+
+    <?php if (isset($_SESSION['toastr'])): ?>
+    <script>
+    toastr.<?= $_SESSION['toastr']['type']; ?>(
+        "<?= $_SESSION['toastr']['message']; ?>"
+    );
+    </script>
+    <?php unset($_SESSION['toastr']); ?>
+    <?php endif; ?>
+
+
 
 </body>
 </html>

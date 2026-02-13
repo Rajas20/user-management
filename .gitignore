@@ -1,0 +1,11 @@
+# Ignore the database connection file
+/includes/db.inc.php
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+.vscode/
+.idea/
+
+*.log

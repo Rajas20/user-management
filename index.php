@@ -1,13 +1,6 @@
 <?php
-session_start();
+require "includes/db.inc.php";
 ?>
-<?php if (isset($_SESSION['success_message'])): ?>
-    <script>
-        alert("<?= $_SESSION['success_message']; ?>");
-    </script>
-    <?php unset($_SESSION['success_message']); ?>
-<?php endif; ?>
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -16,7 +9,12 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signup</title>
 
+    <!-- Toastr CSS -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
     <link rel="stylesheet" href="./public/stylesheet/style.css">
+
+   
 
 </head>
 
@@ -24,18 +22,13 @@ session_start();
 
     <div class="login-container">
         <h2>Login Page</h2>
-        <?php
-        if(isset($_GET['error']) && $_GET['error']=="invalid"){
-            echo "<p style='color:red;'>Invalid Username or Password</p>";
-        }
-        ?>
-
+        
         <form  action="includes/login.php" method="post">
             <label for="username">Enter Username</label>
             <input type="text" name="username" required>
 
             <label for="password">Enter Password</label>
-            <input type="password" name="password" required>
+            <input type="password" name="password" pattern="[^\s]*" required>
 
             <button type="submit">Login</button>
         </form>
@@ -47,6 +40,29 @@ session_start();
     </div>
     <br>
 
+    <script>
+    toastr.options = {
+        closeButton: true,
+        progressBar: true,
+        positionClass: "toast-top-right",
+        timeOut: "3000"
+    };
+    </script>
 
+    <?php if (isset($_SESSION['toastr'])): ?>
+        <script>
+        toastr.<?= $_SESSION['toastr']['type']; ?>(
+            "<?= $_SESSION['toastr']['message']; ?>"
+        );
+        </script>
+        <?php unset($_SESSION['toastr']); ?>
+    <?php endif; ?>
+
+
+    <!-- toastr -->
+    <!-- jQuery (required) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+     <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 </body>
 </html>

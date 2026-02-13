@@ -1,11 +1,11 @@
 <?php
 
-session_start();
+require 'db.inc.php';
+
 if(!isset($_SESSION['user_id'])){
     header("Location: ../index.php");
     exit();
 }
-require 'db.inc.php';
 
 if(!isset($_GET['emp_id'])){
     header("Location: Read.php");
@@ -38,37 +38,44 @@ if(!$employee){
 
 </head>
 <body>
-    <div class="dashboard-container">
-        <div class="dashboard-header">
+    <div class="detail-wrapper">
+        <div class="detail-header">
             <h2>Employee Detail</h2>
             <a href="Read.php" class="btn logout">Back</a>
         </div>
 
-        <div class="detail-card">
-            <div>
-                <div class="detail-row">
-                    <span>ID</span>
-                    <strong><?= htmlspecialchars($employee['emp_id']);?></strong>
-                </div>
-                <div class="detail-row">
-                    <span>Name</span>
-                    <strong><?= htmlspecialchars($employee['Name']);?></strong>
-                </div>
-                <div class="detail-row">
+        <div class="profile-container">
+            <div class="profile-left">
+                <div class="profile-avatar">
+                    <?= strtoupper(substr($employee['Name'], 0, 1)); ?>
+                </div class="detail-info">
+                <h3 class="profile-name">
+                    <?= htmlspecialchars($employee['Name']);?>
+                </h3>
+                <p class="profile-id">
+                    Employee ID: #<?= htmlspecialchars($employee['emp_id']);?>
+                </p>
+            </div>
+
+            <div class="profile-right">
+                <div class="detail-box">
                     <span>Email</span>
                     <strong><?= htmlspecialchars($employee['Email']);?></strong>
                 </div>
-                <div class="detail-row">
-                    <span>Dept</span>
-                    <strong><?= htmlspecialchars($employee['Dept']);?></strong>
+                <div class="detail-box">
+                    <span>Department</span>
+                    <strong class="dept-pill" ><?= htmlspecialchars($employee['Dept']);?></strong>
                 </div>
-                <div class="detail-row">
-                    <span>Sal</span>
-                    <strong><?= htmlspecialchars($employee['Sal']);?></strong>
+                <div class="detail-box">
+                    <span>Salary</span>
+                    <strong class="Salary"><?= htmlspecialchars($employee['Sal']);?></strong>
                 </div>
             </div>
         </div>
     </div>
+
+
+
 </body>
 </html>
 
