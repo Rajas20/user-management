@@ -1,10 +1,16 @@
 <?php
-session_start();
-if (isset($_SESSION['user_id'])){
-    header("Location: Read.php");
+
+require_once 'db.inc.php';
+
+// if (isset($_SESSION['user_id'])){
+//     header("Location: Read.php");
+//     exit();
+// }
+
+if(!isset($_POST['username']) || !isset($_POST['password'])){
+    
     exit();
 }
-require_once 'db.inc.php';
 
 $username = trim($_POST['username']);
 $password = trim($_POST['password']);
@@ -19,24 +25,35 @@ $result = mysqli_stmt_get_result($stmt);
 
 if ($result && mysqli_num_rows($result) === 1){
     $user = mysqli_fetch_assoc($result);
-
-    //DEBUG (TEMPORARY)
+        
     // var_dump($password);
     // var_dump($user['password']);
     // var_dump(password_verify($password, $user['password']));
     // die();
 
     if(password_verify($password, $user['password'])){
+        session_start();
         $_SESSION['user_id'] = $user['u_id'];
         $_SESSION['username'] = $user['username'];
+
+        $_SESSION['toastr'] = [
+            'type' => 'success',
+            'message' => 'Login successful'
+        ];
+        
         header("Location: Read.php");
         exit();
     }
 }
+$_SESSION['toastr'] = [
+    'type' => 'error',
+    'message' => 'Invalid username or password'
+];
 
 
-header("Location: ../index.php?error=invalid");
-exit();
+
+
+
 
 
 

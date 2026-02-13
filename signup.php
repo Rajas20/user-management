@@ -9,8 +9,9 @@ $success = "";
 if($_SERVER['REQUEST_METHOD']=='POST'){
     $username= $_POST['username'];
     $password= $_POST['password'];
+    $confirm_password = $_POST['confirm_password'];
 
-    if(empty($username) || empty($password)){
+    if(empty($username) || empty($password) || empty($confirm_password)){
         $error = "All fields are required";
     }else {
         $checkSql = "SELECT u_id FROM users WHERE username=?;";
@@ -22,18 +23,28 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
         if($checkStmt->num_rows>0){
             $error = "UserName Already Exist";
         }else{
-            $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
-            $query = "INSERT INTO users (username, password) VALUES(?,?);";
-            $stmt = $conn->prepare($query);
-            $stmt->bind_param("ss",$username,$hashedpassword);
-
-            if($stmt->execute()){
-                $_SESSION['success_message'] = "Account created successfully";
-                header("Location: /User_Management/index.php");
-                exit();
-            }else{
-                $error = "Signup Failed";
+            if($confirm_password !== $password){
+                $error = "Passwords do not match";
             }
+            else{
+                $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
+                $query = "INSERT INTO users (username, password) VALUES(?,?);";
+                $stmt = $conn->prepare($query);
+                $stmt->bind_param("ss",$username,$hashedpassword);
+
+                if($stmt->execute()){
+                    $_SESSION['toastr'] = [
+                        'type' => 'success',
+                        'message' => 'Account created successfully'
+                    ];
+                    header("Location: index.php");
+                    exit();
+
+                }else{
+                    $error = "Signup Failed";
+                }
+            }
+            
         }
     }
 }    
@@ -51,6 +62,19 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     <title>Signup</title>
 
     <link rel="stylesheet" href="./public/stylesheet/style.css">
+
+
+    <!-- toastr -->
+    <!-- jQuery (required) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- Toastr CSS -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
+
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
 </head>
 
 <body>
@@ -73,11 +97,38 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
             <label for="password">Enter Password</label>
             <input type="password" name="password" required>
 
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" name="confirm_password" required>
+
             <button type="submit">Signup</button>
         </form>
 
+        <p>
+            Have an Account?
+            <a href="index.php">Login</a>
+        </p>
+
 
     </div>
+
+    <script>
+    toastr.options = {
+        closeButton: true,
+        progressBar: true,
+        positionClass: "toast-top-right",
+        timeOut: "3000"
+    };
+    </script>
+
+    <?php if (isset($_SESSION['toastr'])): ?>
+    <script>
+    toastr.<?= $_SESSION['toastr']['type']; ?>(
+        "<?= $_SESSION['toastr']['message']; ?>"
+    );
+    </script>
+    <?php unset($_SESSION['toastr']); ?>
+    <?php endif; ?>
+
 
 </body>
 </html>
